@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Oddsmith — Sports betting analytics. Not tips. Intelligence.">
+<title>Oddsmith</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   TOKENS — warm dark, not cold blue-black
+───────────────────────────────────────────── */
+:root {
+  --bg:       #0E0D0C;
+  --bg2:      #131210;
+  --surface:  #181614;
+  --line:     #252220;
+  --line2:    #2E2A27;
+  --cyan:     #00E5FF;   /* used once — on the primary CTA */
+  --text:     #EDE9E4;
+  --text2:    #8C8480;
+  --text3:    #4A4440;
+  --font-serif: 'Playfair Display', serif;
+  --font-sans:  'Inter', sans-serif;
+  --font-mono:  'JetBrains Mono', monospace;
+}
+
+/* ─────────────────────────────────────────────
+   RESET
+───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv02','cv03','cv04','cv11';
+}
+a { color: inherit; text-decoration: none; }
+button { border: none; background: none; font: inherit; cursor: pointer; }
+
+/* ─────────────────────────────────────────────
+   NAV
+───────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; height: 62px;
+  background: rgba(14,13,12,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-serif); font-size: 17px; font-weight: 600;
+  letter-spacing: 0.02em; color: var(--text);
+}
+.flame {
+  width: 18px; height: 24px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end;
+}
+.flame span {
+  display: block; background: var(--text);
+  border-radius: 3px 3px 1px 1px;
+  transition: background 0.3s;
+}
+.flame span:nth-child(1) { width: 7px;  height: 12px; }
+.flame span:nth-child(2) { width: 12px; height: 7px; margin-top: -2px; opacity: 0.55; }
+.flame span:nth-child(3) { width: 18px; height: 4px; margin-top: -2px; opacity: 0.25; }
+.nav-logo:hover .flame span { background: var(--cyan); }
+
+.nav-center {
+  display: flex; align-items: center; gap: 36px;
+  font-family: var(--font-sans); font-size: 14px; font-weight: 400; color: var(--text2);
+}
+.nav-center a { transition: color 0.2s; letter-spacing: 0.01em; }
+.nav-center a:hover { color: var(--text); }
+
+.nav-right { display: flex; align-items: center; gap: 6px; }
+.nav-login {
+  font-family: var(--font-sans); font-size: 14px; font-weight: 400;
+  color: var(--text2); padding: 8px 16px; border-radius: 8px;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.nav-login:hover { color: var(--text); border-color: var(--line2); }
+.nav-signup {
+  font-family: var(--font-sans); font-size: 14px; font-weight: 500;
+  color: var(--bg); background: var(--cyan);
+  padding: 8px 20px; border-radius: 8px;
+  transition: opacity 0.2s; letter-spacing: 0.01em;
+}
+.nav-signup:hover { opacity: 0.85; }
+
+.nav-burger { display: none; flex-direction: column; gap: 5px; padding: 6px; }
+.nav-burger span { display: block; width: 20px; height: 1px; background: var(--text2); }
+
+/* ─────────────────────────────────────────────
+   HERO
+───────────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  align-items: center;
+  gap: 80px;
+  padding: 120px 40px 80px;
+  max-width: 1160px; margin: 0 auto;
+}
+
+.hero-left {}
+
+.hero-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 400;
+  color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase;
+  margin-bottom: 32px;
+  opacity: 0; animation: fadeIn 0.5s 0.1s forwards;
+}
+.hero-label-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--cyan);
+  animation: breathe 3s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(52px, 7vw, 88px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 28px;
+  opacity: 0; animation: fadeIn 0.6s 0.2s forwards;
+}
+.hero-title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text2);
+}
+
+.hero-body {
+  font-family: var(--font-sans);
+  font-size: 16px; font-weight: 400;
+  color: var(--text2); line-height: 1.75;
+  max-width: 440px; margin-bottom: 40px;
+  opacity: 0; animation: fadeIn 0.6s 0.35s forwards;
+}
+
+.hero-actions {
+  display: flex; align-items: center; gap: 20px; margin-bottom: 64px;
+  opacity: 0; animation: fadeIn 0.6s 0.45s forwards;
+}
+.btn-primary {
+  font-family: var(--font-sans); font-size: 14px; font-weight: 500;
+  color: var(--bg); background: var(--cyan);
+  padding: 11px 26px; border-radius: 6px;
+  transition: opacity 0.2s; letter-spacing: 0.01em;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-text-link {
+  font-family: var(--font-sans); font-size: 14px; font-weight: 400;
+  color: var(--text2); display: flex; align-items: center; gap: 5px;
+  transition: color 0.2s;
+}
+.btn-text-link:hover { color: var(--text); }
+.btn-text-link::after { content: '→'; }
+
+.hero-metrics {
+  display: flex; gap: 40px;
+  padding-top: 32px; border-top: 1px solid var(--line);
+  opacity: 0; animation: fadeIn 0.6s 0.55s forwards;
+}
+.hm-val {
+  font-family: var(--font-mono); font-size: 24px; font-weight: 500;
+  color: var(--text); display: block; line-height: 1;
+}
+.hm-key {
+  font-family: var(--font-sans); font-size: 12px; font-weight: 400;
+  color: var(--text3); margin-top: 5px; display: block;
+}
+
+/* ── hero right: prediction card ── */
+.hero-right {
+  opacity: 0; animation: fadeIn 0.7s 0.5s forwards;
+}
+
+.pred-card-main {
+  background: var(--surface);
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pcm-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.pcm-league {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 400;
+  color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.pcm-match {
+  font-family: var(--font-serif); font-size: 20px; font-weight: 600;
+  color: var(--text); line-height: 1.15;
+}
+.pcm-time {
+  font-family: var(--font-mono); font-size: 11px; color: var(--text3); margin-top: 4px;
+}
+.tier {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 4px; white-space: nowrap; margin-top: 2px;
+}
+.t-g { color: #5DF5A0; background: rgba(93,245,160,0.08); border: 1px solid rgba(93,245,160,0.15); }
+.t-a { color: #F5C842; background: rgba(245,200,66,0.08); border: 1px solid rgba(245,200,66,0.15); }
+.t-c { color: var(--cyan); background: rgba(0,229,255,0.07); border: 1px solid rgba(0,229,255,0.14); }
+.t-d { color: var(--text3); background: rgba(255,255,255,0.03); border: 1px solid var(--line); }
+
+.pcm-markets {
+  padding: 14px 20px;
+  display: flex; flex-direction: column; gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.mrow {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 10px; border-radius: 6px;
+}
+.mrow:hover { background: rgba(255,255,255,0.03); }
+.mrow-key  { font-family: var(--font-mono); font-size: 11px; color: var(--text3); }
+.mrow-pick { font-family: var(--font-mono); font-size: 11px; color: var(--text); }
+.mrow-prob { font-family: var(--font-mono); font-size: 11px; color: #5DF5A0; font-weight: 500; }
+
+.pcm-footer {
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.apex-wrap { flex: 1; margin-right: 16px; }
+.apex-head {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 10px; color: var(--text3);
+  margin-bottom: 6px;
+}
+.apex-score { color: #5DF5A0; }
+.apex-bar { height: 2px; background: var(--line2); border-radius: 1px; overflow: hidden; }
+.apex-fill {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--cyan), #5DF5A0);
+  border-radius: 1px;
+  transition: width 1.6s cubic-bezier(0.16,1,0.3,1);
+}
+.kelly {
+  font-family: var(--font-mono); font-size: 11px; color: var(--text3);
+  white-space: nowrap;
+}
+.kelly span { color: #F5C842; }
+
+/* ─────────────────────────────────────────────
+   TICKER
+───────────────────────────────────────────── */
+.ticker {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg2);
+  padding: 10px 0; overflow: hidden; position: relative;
+}
+.ticker::before, .ticker::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 60px; z-index: 2;
+}
+.ticker::before { left: 0;  background: linear-gradient(90deg, var(--bg2), transparent); }
+.ticker::after  { right: 0; background: linear-gradient(-90deg, var(--bg2), transparent); }
+.ticker-track {
+  display: flex; width: max-content;
+  animation: scroll 50s linear infinite;
+}
+@keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.t-item {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 0 28px; border-right: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 11px; white-space: nowrap;
+}
+.ti-m { color: var(--text2); }
+.ti-s { color: var(--text3); }
+.ti-v { color: var(--cyan); }
+
+/* ─────────────────────────────────────────────
+   SHARED SECTION STYLES
+───────────────────────────────────────────── */
+.section { position: relative; }
+.wrap    { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+.sec-pad { padding: 100px 0; }
+
+.eyebrow {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 400;
+  color: var(--text3); letter-spacing: 0.14em; text-transform: uppercase;
+  margin-bottom: 20px; display: block;
+}
+.sec-title {
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 600; line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text); margin-bottom: 16px;
+}
+.sec-title em { font-style: italic; font-weight: 400; color: var(--text2); }
+.sec-body {
+  font-family: var(--font-sans);
+  font-size: 15px; font-weight: 400;
+  color: var(--text2); max-width: 480px; line-height: 1.75;
+}
+
+/* ─────────────────────────────────────────────
+   HOW IT WORKS
+───────────────────────────────────────────── */
+.steps {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 0; margin-top: 60px;
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+}
+.step {
+  padding: 24px 20px; border-right: 1px solid var(--line);
+  position: relative; transition: background 0.25s;
+}
+.step:last-child { border-right: none; }
+.step:hover { background: var(--surface); }
+.step-n {
+  font-family: var(--font-mono); font-size: 11px; color: var(--text3);
+  letter-spacing: 0.1em; margin-bottom: 20px; display: block;
+}
+.step-title {
+  font-family: var(--font-sans); font-size: 15px; font-weight: 600;
+  color: var(--text); margin-bottom: 10px;
+}
+.step-desc {
+  font-size: 13px; font-weight: 400; color: var(--text2); line-height: 1.65;
+}
+.step-line {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: var(--cyan); transform: scaleX(0); transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.step:hover .step-line { transform: scaleX(1); }
+
+/* ─────────────────────────────────────────────
+   OPTIMIZER
+───────────────────────────────────────────── */
+.opt-layout {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1px; margin-top: 60px;
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: var(--line);
+}
+.opt-pane { background: var(--surface); }
+.opt-head {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.opt-head-label {
+  font-family: var(--font-mono); font-size: 11px; color: var(--text3);
+  letter-spacing: 0.1em; text-transform: uppercase;
+}
+.opt-body { padding: 20px 24px; }
+
+.bm-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.bm-tab {
+  font-family: var(--font-mono); font-size: 11px;
+  padding: 5px 11px; border-radius: 4px;
+  border: 1px solid var(--line2); color: var(--text3);
+  background: transparent; transition: all 0.2s;
+}
+.bm-tab.on { border-color: var(--cyan); color: var(--cyan); background: rgba(0,229,255,0.06); }
+.bm-tab:hover:not(.on) { border-color: var(--line2); color: var(--text2); }
+
+.code-in {
+  width: 100%; padding: 11px 14px;
+  background: var(--bg2); border: 1px solid var(--line2);
+  border-radius: 6px; color: var(--cyan);
+  font-family: var(--font-mono); font-size: 12px;
+  resize: none; outline: none;
+  transition: border-color 0.2s; line-height: 1.5; margin-bottom: 14px;
+}
+.code-in:focus { border-color: rgba(0,229,255,0.35); }
+.code-in::placeholder { color: var(--text3); }
+
+.filters-label {
+  font-family: var(--font-mono); font-size: 10px; color: var(--text3);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  margin-bottom: 8px; display: block;
+}
+.filters { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.f-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 12px; border-radius: 5px;
+  border: 1px solid var(--line); transition: border-color 0.2s;
+}
+.f-row:hover { border-color: var(--line2); }
+.f-key { font-size: 13px; font-weight: 300; color: var(--text2); }
+.f-val { font-family: var(--font-mono); font-size: 11px; color: var(--text3); margin: 0 10px; }
+.tog {
+  width: 30px; height: 16px; border-radius: 8px;
+  background: var(--line2); position: relative; transition: background 0.2s;
+  flex-shrink: 0;
+}
+.tog.on { background: var(--cyan); }
+.tog::after {
+  content: ''; position: absolute;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: white; top: 2px; left: 2px;
+  transition: transform 0.2s;
+}
+.tog.on::after { transform: translateX(14px); }
+
+.run-btn {
+  width: 100%; padding: 12px;
+  background: var(--cyan); color: var(--bg);
+  font-family: var(--font-sans); font-size: 14px; font-weight: 500;
+  border-radius: 6px; transition: opacity 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.run-btn:hover { opacity: 0.85; }
+
+/* result */
+.r-legs { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.r-leg {
+  padding: 10px 12px; border-radius: 5px;
+  border-left: 2px solid #5DF5A0; background: var(--bg2);
+}
+.r-leg.sw { border-left-color: #F5C842; }
+.r-leg.rm { border-left-color: #FF4D6B; opacity: 0.5; }
+.r-leg-match { font-size: 13px; font-weight: 400; color: var(--text); }
+.r-leg-meta {
+  display: flex; align-items: center; gap: 8px; margin-top: 3px;
+  font-family: var(--font-mono); font-size: 10px; color: var(--text3);
+}
+.r-leg-score { color: var(--cyan); }
+.r-act {
+  margin-left: auto; font-family: var(--font-mono); font-size: 9px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase; padding: 1px 5px; border-radius: 3px;
+}
+.ra-k { background: rgba(93,245,160,0.1);  color: #5DF5A0; }
+.ra-s { background: rgba(245,200,66,0.1);  color: #F5C842; }
+.ra-r { background: rgba(255,77,107,0.1);  color: #FF4D6B; }
+
+.out-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 14px; border-radius: 6px;
+  border: 1px solid rgba(93,245,160,0.2); background: rgba(93,245,160,0.04);
+}
+.out-val { font-family: var(--font-mono); font-size: 14px; color: #5DF5A0; }
+.copy-btn {
+  font-family: var(--font-mono); font-size: 11px; color: var(--text3);
+  padding: 4px 10px; border: 1px solid var(--line2); border-radius: 4px;
+  transition: all 0.2s;
+}
+.copy-btn:hover { color: var(--text2); border-color: var(--text3); }
+
+/* ─────────────────────────────────────────────
+   PREDICTIONS GRID
+───────────────────────────────────────────── */
+.pred-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; margin-top: 60px;
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: var(--line);
+}
+.pred-item {
+  background: var(--surface); transition: background 0.2s;
+}
+.pred-item:hover { background: var(--bg2); }
+.pi-top {
+  padding: 18px 20px 14px; border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.pi-league { font-family: var(--font-mono); font-size: 10px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 5px; }
+.pi-match  { font-family: var(--font-serif); font-size: 18px; font-weight: 600; color: var(--text); line-height: 1.15; }
+.pi-time   { font-family: var(--font-mono); font-size: 10px; color: var(--text3); margin-top: 3px; }
+.pi-body   { padding: 12px 20px; display: flex; flex-direction: column; gap: 4px; }
+.pi-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 8px; border-radius: 4px;
+}
+.pi-row:hover { background: rgba(255,255,255,0.03); }
+.pr-k { font-family: var(--font-mono); font-size: 10px; color: var(--text3); }
+.pr-v { font-family: var(--font-mono); font-size: 11px; color: var(--text); }
+.pr-p { font-family: var(--font-mono); font-size: 11px; color: #5DF5A0; font-weight: 500; }
+.pi-foot {
+  padding: 12px 20px; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.pi-kelly { font-family: var(--font-mono); font-size: 11px; color: var(--text3); }
+.pi-kelly span { color: #F5C842; }
+
+/* lock gate */
+.lock-body { position: relative; }
+.lock-gate {
+  position: absolute; inset: 0;
+  background: rgba(14,13,12,0.82);
+  backdrop-filter: blur(3px);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px;
+}
+.lock-label {
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.lock-cta {
+  font-family: var(--font-sans); font-size: 12px; font-weight: 500;
+  color: var(--bg); background: var(--cyan);
+  padding: 6px 16px; border-radius: 5px;
+  margin-top: 2px; transition: opacity 0.2s;
+}
+.lock-cta:hover { opacity: 0.85; }
+
+/* ─────────────────────────────────────────────
+   PRICING
+───────────────────────────────────────────── */
+.price-grid {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 1px; margin-top: 60px;
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: var(--line);
+}
+.price-card {
+  background: var(--surface); padding: 28px 24px; position: relative;
+  transition: background 0.2s;
+}
+.price-card:hover { background: var(--bg2); }
+.price-card.feat { background: var(--bg2); border-top: 1px solid var(--cyan); }
+.price-card.feat::before {
+  content: 'Popular';
+  position: absolute; top: -1px; right: 18px;
+  font-family: var(--font-mono); font-size: 9px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  background: var(--cyan); color: var(--bg);
+  padding: 3px 10px; border-radius: 0 0 5px 5px;
+}
+.p-plan {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 14px;
+}
+.p-price {
+  font-family: var(--font-serif); font-size: 38px; font-weight: 400;
+  color: var(--text); line-height: 1; margin-bottom: 4px;
+}
+.p-period { font-family: var(--font-mono); font-size: 11px; color: var(--text3); margin-bottom: 20px; }
+.p-line   { height: 1px; background: var(--line); margin-bottom: 18px; }
+.p-feats  { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.pf {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 13px; font-weight: 300; color: var(--text2); line-height: 1.4;
+}
+.pf-dot { flex-shrink: 0; margin-top: 6px; width: 4px; height: 4px; border-radius: 50%; background: var(--text3); }
+.pf.ok  .pf-dot { background: #5DF5A0; }
+.pf.off { opacity: 0.3; }
+.p-btn {
+  display: block; width: 100%; text-align: center;
+  padding: 11px; border-radius: 6px;
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+  transition: all 0.2s;
+}
+.p-btn.primary { background: var(--cyan); color: var(--bg); }
+.p-btn.primary:hover { opacity: 0.85; }
+.p-btn.outline { border: 1px solid var(--line2); color: var(--text2); }
+.p-btn.outline:hover { border-color: var(--text3); color: var(--text); }
+.p-btn.amber { background: #F5C842; color: var(--bg); }
+.p-btn.amber:hover { opacity: 0.85; }
+
+/* ─────────────────────────────────────────────
+   TESTIMONIALS
+───────────────────────────────────────────── */
+.testi-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; margin-top: 60px;
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: var(--line);
+}
+.testi {
+  background: var(--surface); padding: 28px 24px; transition: background 0.2s;
+}
+.testi:hover { background: var(--bg2); }
+.testi-stars { color: #F5C842; font-size: 12px; letter-spacing: 2px; margin-bottom: 14px; }
+.testi-text {
+  font-size: 14px; font-weight: 400; color: var(--text2);
+  line-height: 1.75; margin-bottom: 18px; font-style: italic;
+}
+.testi-author { display: flex; align-items: center; gap: 10px; }
+.testi-av {
+  width: 32px; height: 32px; border-radius: 6px;
+  background: var(--bg2); border: 1px solid var(--line2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-sans); font-size: 12px; font-weight: 500; color: var(--text2);
+  flex-shrink: 0;
+}
+.testi-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.testi-plan { font-family: var(--font-mono); font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+/* ─────────────────────────────────────────────
+   CTA BANNER
+───────────────────────────────────────────── */
+.cta-section {
+  padding: 100px 0;
+  border-top: 1px solid var(--line);
+}
+.cta-inner { max-width: 560px; }
+.cta-pre {
+  font-family: var(--font-mono); font-size: 11px; color: var(--text3);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  margin-bottom: 20px; display: block;
+}
+.cta-title {
+  font-family: var(--font-serif);
+  font-size: clamp(42px, 5.5vw, 68px);
+  font-weight: 600; line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text); margin-bottom: 18px;
+}
+.cta-title em { font-style: italic; font-weight: 400; color: var(--text2); }
+.cta-body { font-family: var(--font-sans); font-size: 15px; font-weight: 400; color: var(--text2); line-height: 1.75; margin-bottom: 32px; }
+.cta-row { display: flex; align-items: center; gap: 20px; }
+
+/* ─────────────────────────────────────────────
+   FOOTER
+───────────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 36px 40px;
+}
+.footer-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; gap: 20px;
+  justify-content: space-between; align-items: center;
+}
+.footer-brand {
+  font-family: var(--font-serif); font-size: 16px; font-weight: 600;
+  letter-spacing: 0.01em; color: var(--text2);
+}
+.footer-links {
+  display: flex; flex-wrap: wrap; gap: 24px;
+  font-size: 12px; font-weight: 300; color: var(--text3);
+}
+.footer-links a:hover { color: var(--text2); }
+.footer-copy { font-family: var(--font-mono); font-size: 11px; color: var(--text3); }
+.footer-disc {
+  max-width: 1100px; margin: 20px auto 0; padding: 20px 40px 0;
+  border-top: 1px solid var(--line);
+  font-size: 11px; font-weight: 300; color: var(--text3); line-height: 1.7;
+}
+
+/* ─────────────────────────────────────────────
+   MOBILE DRAWER
+───────────────────────────────────────────── */
+.drawer {
+  position: fixed; inset: 0; z-index: 600;
+  background: rgba(14,13,12,0.98);
+  display: flex; flex-direction: column;
+  align-items: flex-start; justify-content: center;
+  padding: 48px 40px; gap: 0;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+.drawer.open { transform: translateX(0); }
+.drawer a {
+  font-family: var(--font-serif); font-size: 30px; font-weight: 600;
+  color: var(--text2); padding: 14px 0;
+  border-bottom: 1px solid var(--line); width: 100%; transition: color 0.2s;
+}
+.drawer a:hover { color: var(--text); }
+.drawer-close {
+  position: absolute; top: 18px; right: 24px;
+  font-family: var(--font-mono); font-size: 12px; color: var(--text3);
+  padding: 7px 14px; border: 1px solid var(--line); border-radius: 4px;
+}
+
+/* ─────────────────────────────────────────────
+   REVEAL
+───────────────────────────────────────────── */
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1); }
+.reveal.on { opacity: 1; transform: translateY(0); }
+.d1 { transition-delay: 0.08s; }
+.d2 { transition-delay: 0.16s; }
+.d3 { transition-delay: 0.24s; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ─────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; gap: 48px; padding-top: 100px; }
+  nav { padding: 0 24px; }
+  .nav-center { display: none; }
+  .nav-burger { display: flex; }
+  .wrap { padding: 0 24px; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .opt-layout { grid-template-columns: 1fr; }
+  .pred-grid { grid-template-columns: 1fr 1fr; }
+  .price-grid { grid-template-columns: 1fr 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+  .cta-section { padding: 64px 0; }
+  footer { padding: 28px 24px; }
+  .footer-disc { padding: 16px 24px 0; }
+}
+@media (max-width: 560px) {
+  .hero { padding: 88px 24px 60px; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .pred-grid { grid-template-columns: 1fr; }
+  .price-grid { grid-template-columns: 1fr; }
+  .hero-metrics { gap: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+  <button class="drawer-close" id="drawerClose">✕ Close</button>
+  <a href="#how">How It Works</a>
+  <a href="#optimizer">Optimizer</a>
+  <a href="#pricing">Pricing</a>
+  <a href="login.html">Log In</a>
+  <a href="signup.html" style="color:var(--cyan)">Get Started</a>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="/" class="nav-logo">
+    <div class="flame"><span></span><span></span><span></span></div>
+    Oddsmith
+  </a>
+  <div class="nav-center">
+    <a href="#how">How it works</a>
+    <a href="#optimizer">Optimizer</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+  <div class="nav-right">
+    <a href="login.html" class="nav-login">Log in</a>
+    <a href="signup.html" class="nav-signup">Get started</a>
+  </div>
+  <button class="nav-burger" id="burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-label">
+      <div class="hero-label-dot"></div>
+      APEX Engine · Live
+    </div>
+
+    <h1 class="hero-title">
+      Not tips.<br>
+      <em>Intelligence.</em>
+    </h1>
+
+    <p class="hero-body">
+      Bivariate Poisson modelling, xG data, and Kelly Criterion staking — built into a prediction engine that outworks the bookmaker's model across football and basketball.
+    </p>
+
+    <div class="hero-actions">
+      <a href="signup.html" class="btn-primary">Start free</a>
+      <a href="#how" class="btn-text-link">How it works</a>
+    </div>
+
+    <div class="hero-metrics">
+      <div>
+        <span class="hm-val" id="hrCount">68.4%</span>
+        <span class="hm-key">Hit rate, 7 days</span>
+      </div>
+      <div>
+        <span class="hm-val">27+</span>
+        <span class="hm-key">Markets per fixture</span>
+      </div>
+      <div>
+        <span class="hm-val">4</span>
+        <span class="hm-key">Bookmakers supported</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="pred-card-main">
+      <div class="pcm-header">
+        <div>
+          <div class="pcm-league">EPL · Today 16:30</div>
+          <div class="pcm-match">Arsenal vs Chelsea</div>
+          <div class="pcm-time">Kickoff in 4h 22m</div>
+        </div>
+        <span class="tier t-g">Banker</span>
+      </div>
+      <div class="pcm-markets">
+        <div class="mrow">
+          <span class="mrow-key">1×2</span>
+          <span class="mrow-pick">Home Win</span>
+          <span class="mrow-prob">71.4%</span>
+        </div>
+        <div class="mrow">
+          <span class="mrow-key">BTTS</span>
+          <span class="mrow-pick">Yes</span>
+          <span class="mrow-prob">62.8%</span>
+        </div>
+        <div class="mrow">
+          <span class="mrow-key">O/U 2.5</span>
+          <span class="mrow-pick">Over</span>
+          <span class="mrow-prob">58.1%</span>
+        </div>
+        <div class="mrow">
+          <span class="mrow-key">Team Total</span>
+          <span class="mrow-pick">Arsenal O1.5</span>
+          <span class="mrow-prob">66.3%</span>
+        </div>
+      </div>
+      <div class="pcm-footer">
+        <div class="apex-wrap">
+          <div class="apex-head">
+            <span>APEX score</span>
+            <span class="apex-score">78 / 100</span>
+          </div>
+          <div class="apex-bar"><div class="apex-fill" id="apexMain"></div></div>
+        </div>
+        <div class="kelly">Kelly <span>3.2%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section sec-pad" id="how">
+  <div class="wrap">
+    <span class="eyebrow reveal">How APEX works</span>
+    <h2 class="sec-title reveal d1">Five layers.<br><em>One edge.</em></h2>
+    <p class="sec-body reveal d2">Every fixture runs through five analytical layers before a single prediction reaches you. No guesswork. Just math.</p>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-line"></div>
+        <span class="step-n">01</span>
+        <div class="step-title">Data ingestion</div>
+        <div class="step-desc">Live xG data, team form, H2H records, and home/away splits — fetched and cached every 6 hours.</div>
+      </div>
+      <div class="step reveal d1">
+        <div class="step-line"></div>
+        <span class="step-n">02</span>
+        <div class="step-title">Poisson modelling</div>
+        <div class="step-desc">Bivariate Poisson distributions compute goal-scoring rates. xG weighting corrects for chance quality over raw output.</div>
+      </div>
+      <div class="step reveal d2">
+        <div class="step-line"></div>
+        <span class="step-n">03</span>
+        <div class="step-title">Market scoring</div>
+        <div class="step-desc">27+ markets scored per fixture. Each gets a probability, confidence tier, and edge rating versus bookmaker lines.</div>
+      </div>
+      <div class="step reveal d3">
+        <div class="step-line"></div>
+        <span class="step-n">04</span>
+        <div class="step-title">Kelly staking</div>
+        <div class="step-desc">Quarter-Kelly applied to every STRONG+ selection. Stake sizes suggested from your edge — not arbitrary percentages.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPTIMIZER -->
+<section class="section sec-pad" id="optimizer" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <span class="eyebrow reveal">Booking code optimizer</span>
+    <h2 class="sec-title reveal d1">Your slip.<br><em>Upgraded.</em></h2>
+    <p class="sec-body reveal d2">Load any code from SportyBet, Bet9ja, 1xBet or BetKing. APEX scores every leg, removes weak picks, suggests swaps — returns a new code ready to load. Pro only.</p>
+
+    <div class="opt-layout reveal d3">
+      <div class="opt-pane">
+        <div class="opt-head">
+          <span class="opt-head-label">Load code</span>
+          <span class="tier t-a">Pro</span>
+        </div>
+        <div class="opt-body">
+          <div class="bm-row">
+            <button class="bm-tab on" onclick="selBm(this)">SportyBet</button>
+            <button class="bm-tab" onclick="selBm(this)">Bet9ja</button>
+            <button class="bm-tab" onclick="selBm(this)">1xBet</button>
+            <button class="bm-tab" onclick="selBm(this)">BetKing</button>
+          </div>
+          <textarea class="code-in" rows="2" placeholder="Paste booking code…">SB-4729KXMQ</textarea>
+          <span class="filters-label">Filters</span>
+          <div class="filters">
+            <div class="f-row"><span class="f-key">Min APEX score</span><span class="f-val">60</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="f-row"><span class="f-key">Remove marginal picks</span><span class="f-val">On</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="f-row"><span class="f-key">Suggest market swaps</span><span class="f-val">On</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="f-row"><span class="f-key">Minimum odds</span><span class="f-val">1.35</span><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+          <button class="run-btn" onclick="runOpt(this)">Run optimizer</button>
+        </div>
+      </div>
+
+      <div class="opt-pane">
+        <div class="opt-head">
+          <span class="opt-head-label">Optimized slip</span>
+          <span class="tier t-g">3 kept</span>
+        </div>
+        <div class="opt-body">
+          <div class="r-legs">
+            <div class="r-leg">
+              <div class="r-leg-match">Arsenal vs Chelsea</div>
+              <div class="r-leg-meta"><span>Home Win</span><span class="r-leg-score">APEX 78</span><span class="r-act ra-k">Kept</span></div>
+            </div>
+            <div class="r-leg sw">
+              <div class="r-leg-match">Barcelona vs Atletico</div>
+              <div class="r-leg-meta"><span>1×2 → BTTS Yes</span><span class="r-leg-score">APEX 71</span><span class="r-act ra-s">Swapped</span></div>
+            </div>
+            <div class="r-leg rm">
+              <div class="r-leg-match">Brentford vs Wolves</div>
+              <div class="r-leg-meta"><span>Home Win</span><span class="r-leg-score">APEX 34</span><span class="r-act ra-r">Removed</span></div>
+            </div>
+            <div class="r-leg">
+              <div class="r-leg-match">Inter vs Napoli</div>
+              <div class="r-leg-meta"><span>Over 2.5</span><span class="r-leg-score">APEX 65</span><span class="r-act ra-k">Kept</span></div>
+            </div>
+          </div>
+          <span class="filters-label" style="margin-bottom:8px">Output code</span>
+          <div class="out-row">
+            <span class="out-val">SB-A8X21PRQ</span>
+            <button class="copy-btn" onclick="doCopy(this)">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PREDICTIONS -->
+<section class="section sec-pad" id="predictions" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <span class="eyebrow reveal">Today's picks</span>
+    <h2 class="sec-title reveal d1">Live predictions.</h2>
+    <p class="sec-body reveal d2">A preview of today's APEX output. Starter+ unlocks all markets and Kelly sizing.</p>
+
+    <div class="pred-grid reveal d2">
+      <div class="pred-item">
+        <div class="pi-top">
+          <div>
+            <div class="pi-league">EPL · Today 16:30</div>
+            <div class="pi-match">Arsenal vs Chelsea</div>
+            <div class="pi-time">Kickoff in 4h 22m</div>
+          </div>
+          <span class="tier t-g">Banker</span>
+        </div>
+        <div class="pi-body">
+          <div class="pi-row"><span class="pr-k">1×2</span><span class="pr-v">Home Win</span><span class="pr-p">71.4%</span></div>
+          <div class="pi-row"><span class="pr-k">BTTS</span><span class="pr-v">Yes</span><span class="pr-p">62.8%</span></div>
+          <div class="pi-row"><span class="pr-k">O/U 2.5</span><span class="pr-v">Over</span><span class="pr-p">58.1%</span></div>
+        </div>
+        <div class="pi-foot">
+          <span class="pi-kelly">Kelly <span>3.2%</span></span>
+          <span class="tier t-c">APEX 78</span>
+        </div>
+      </div>
+
+      <div class="pred-item">
+        <div class="pi-top">
+          <div>
+            <div class="pi-league">La Liga · Today 19:00</div>
+            <div class="pi-match">Barcelona vs Atletico</div>
+            <div class="pi-time">Kickoff in 6h 52m</div>
+          </div>
+          <span class="tier t-a">Value</span>
+        </div>
+        <div class="lock-body">
+          <div class="pi-body">
+            <div class="pi-row"><span class="pr-k">1×2</span><span class="pr-v">Home Win</span><span class="pr-p">58.2%</span></div>
+            <div class="pi-row"><span class="pr-k">Team total</span><span class="pr-v">Barca O1.5</span><span class="pr-p">74.1%</span></div>
+            <div class="pi-row"><span class="pr-k">BTTS</span><span class="pr-v">Yes</span><span class="pr-p">61.3%</span></div>
+          </div>
+          <div class="lock-gate">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--text3)"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span class="lock-label">Starter required</span>
+            <a href="signup.html" class="lock-cta">Unlock</a>
+          </div>
+        </div>
+        <div class="pi-foot">
+          <span class="pi-kelly">Kelly <span>2.1%</span></span>
+          <span class="tier t-c">APEX 61</span>
+        </div>
+      </div>
+
+      <div class="pred-item">
+        <div class="pi-top">
+          <div>
+            <div class="pi-league">NBA · Tonight 02:00</div>
+            <div class="pi-match">Lakers vs Celtics</div>
+            <div class="pi-time">Kickoff in 9h 10m</div>
+          </div>
+          <span class="tier t-c">Strong</span>
+        </div>
+        <div class="lock-body">
+          <div class="pi-body">
+            <div class="pi-row"><span class="pr-k">ML</span><span class="pr-v">Celtics</span><span class="pr-p">63.5%</span></div>
+            <div class="pi-row"><span class="pr-k">O/U</span><span class="pr-v">Over 224.5</span><span class="pr-p">57.9%</span></div>
+            <div class="pi-row"><span class="pr-k">Team total</span><span class="pr-v">Celts O112.5</span><span class="pr-p">61.2%</span></div>
+          </div>
+          <div class="lock-gate">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--text3)"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span class="lock-label">Pro required</span>
+            <a href="signup.html" class="lock-cta">Unlock</a>
+          </div>
+        </div>
+        <div class="pi-foot">
+          <span class="pi-kelly">Kelly <span>2.8%</span></span>
+          <span class="tier t-c">APEX 66</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:28px">
+      <a href="signup.html" class="btn-primary" style="display:inline-block">Unlock all predictions</a>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section sec-pad" id="pricing" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <span class="eyebrow reveal">Pricing</span>
+    <h2 class="sec-title reveal d1">Pick your tier.</h2>
+    <p class="sec-body reveal d2">Start free. Upgrade when the edge is real. Cancel any time through Paystack.</p>
+
+    <div class="price-grid reveal d2">
+      <div class="price-card">
+        <div class="p-plan">Free</div>
+        <div class="p-price">₦0</div>
+        <div class="p-period">Forever free</div>
+        <div class="p-line"></div>
+        <div class="p-feats">
+          <div class="pf ok"><div class="pf-dot"></div>Today's fixture list</div>
+          <div class="pf ok"><div class="pf-dot"></div>1 teaser prediction / day</div>
+          <div class="pf off"><div class="pf-dot"></div>Full APEX predictions</div>
+          <div class="pf off"><div class="pf-dot"></div>Code optimizer</div>
+          <div class="pf off"><div class="pf-dot"></div>Kelly staking sizes</div>
+        </div>
+        <a href="signup.html" class="p-btn outline">Sign up free</a>
+      </div>
+      <div class="price-card">
+        <div class="p-plan">Starter</div>
+        <div class="p-price">₦2,500</div>
+        <div class="p-period">per month</div>
+        <div class="p-line"></div>
+        <div class="p-feats">
+          <div class="pf ok"><div class="pf-dot"></div>Full football predictions</div>
+          <div class="pf ok"><div class="pf-dot"></div>1×2, BTTS, Over/Under</div>
+          <div class="pf ok"><div class="pf-dot"></div>Confidence tier badges</div>
+          <div class="pf off"><div class="pf-dot"></div>Code optimizer</div>
+          <div class="pf off"><div class="pf-dot"></div>Basketball + advanced markets</div>
+        </div>
+        <a href="signup.html" class="p-btn primary">Get Starter</a>
+      </div>
+      <div class="price-card feat">
+        <div class="p-plan">Pro</div>
+        <div class="p-price">₦5,500</div>
+        <div class="p-period">per month · ₦60,500/yr</div>
+        <div class="p-line"></div>
+        <div class="p-feats">
+          <div class="pf ok"><div class="pf-dot"></div>Everything in Starter</div>
+          <div class="pf ok"><div class="pf-dot"></div><strong>Booking code optimizer</strong></div>
+          <div class="pf ok"><div class="pf-dot"></div>APEX Basketball</div>
+          <div class="pf ok"><div class="pf-dot"></div>Asian handicap, team totals</div>
+          <div class="pf ok"><div class="pf-dot"></div>Quarter-Kelly staking</div>
+        </div>
+        <a href="signup.html" class="p-btn amber">7-day free trial</a>
+      </div>
+      <div class="price-card">
+        <div class="p-plan">Elite</div>
+        <div class="p-price">₦12,000</div>
+        <div class="p-period">per month · ₦120,000/yr</div>
+        <div class="p-line"></div>
+        <div class="p-feats">
+          <div class="pf ok"><div class="pf-dot"></div>Everything in Pro</div>
+          <div class="pf ok"><div class="pf-dot"></div>Predictions 24h early</div>
+          <div class="pf ok"><div class="pf-dot"></div>Accuracy + ROI dashboard</div>
+          <div class="pf ok"><div class="pf-dot"></div>Raw APEX JSON API</div>
+          <div class="pf ok"><div class="pf-dot"></div>Priority support</div>
+        </div>
+        <a href="signup.html" class="p-btn primary">Get Elite</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section sec-pad" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <span class="eyebrow reveal">What punters say</span>
+    <h2 class="sec-title reveal d1">The results speak.</h2>
+    <div class="testi-grid reveal d2">
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Loaded a 10-leg SportyBet slip, APEX dropped 3 MARGINAL picks and swapped one market. The optimized slip hit. I don't build slips without Oddsmith now."</p>
+        <div class="testi-author"><div class="testi-av">KA</div><div><div class="testi-name">Kunle A.</div><div class="testi-plan">Pro · Lagos</div></div></div>
+      </div>
+      <div class="testi">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"11 of the last 14 BANKER picks landed. I've been using tipster channels for years — this is a completely different level. The data is actually there."</p>
+        <div class="testi-author"><div class="testi-av">TE</div><div><div class="testi-name">Tunde E.</div><div class="testi-plan">Starter · Abuja</div></div></div>
+      </div>
+      <div class="testi">
+        <div class="testi-stars">★★★★☆</div>
+        <p class="testi-text">"Finally shows WHY a pick is VALUE. The Poisson output and xG data are right there. This is how analytics should be presented — not tips, actual math."</p>
+        <div class="testi-author"><div class="testi-av">BO</div><div><div class="testi-name">Bola O.</div><div class="testi-plan">Elite · Port Harcourt</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="wrap">
+    <div class="cta-inner reveal">
+      <span class="cta-pre">Get started</span>
+      <h2 class="cta-title">Stop guessing.<br><em>Start crafting.</em></h2>
+      <p class="cta-body">7-day free Pro trial. No credit card needed. Your edge starts now.</p>
+      <div class="cta-row">
+        <a href="signup.html" class="btn-primary">Create free account</a>
+        <a href="#pricing" class="btn-text-link">View pricing</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">Oddsmith</div>
+    <div class="footer-links">
+      <a href="#how">How it works</a>
+      <a href="#optimizer">Optimizer</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </div>
+    <div class="footer-copy">© 2026 Oddsmith</div>
+  </div>
+  <p class="footer-disc">Oddsmith provides data-driven analytics for informational purposes only. We do not place bets on your behalf. Sports betting involves financial risk — please gamble responsibly. 18+ only.</p>
+</footer>
+
+<script>
+// NAV
+document.getElementById('burger').addEventListener('click', () => document.getElementById('drawer').classList.add('open'));
+document.getElementById('drawerClose').addEventListener('click', () => document.getElementById('drawer').classList.remove('open'));
+document.querySelectorAll('.drawer a').forEach(a => a.addEventListener('click', () => document.getElementById('drawer').classList.remove('open')));
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').style.borderBottomColor = window.scrollY > 20 ? 'rgba(37,34,32,0.8)' : 'var(--line)';
+});
+
+// TICKER
+const td = [
+  {m:'Arsenal vs Chelsea',    k:'Home Win',   v:'71.4%', t:'Banker'},
+  {m:'Barcelona vs Atletico', k:'BTTS Yes',   v:'62.8%', t:'Value'},
+  {m:'Man City vs Liverpool', k:'Over 2.5',   v:'58.3%', t:'Strong'},
+  {m:'Lakers vs Celtics',     k:'Celtics ML', v:'63.5%', t:'Strong'},
+  {m:'Inter vs Napoli',       k:'Over 2.5',   v:'66.1%', t:'Strong'},
+  {m:'PSG vs Lyon',           k:'Home Win',   v:'74.2%', t:'Banker'},
+  {m:'Dortmund vs Bayern',    k:'BTTS Yes',   v:'69.0%', t:'Strong'},
+  {m:'Real Madrid vs Sevilla',k:'Home Win',   v:'78.5%', t:'Banker'},
+];
+const thtml = td.map(d =>
+  `<div class="t-item"><span class="ti-m">${d.m}</span><span class="ti-s">·</span><span class="ti-s">${d.k}</span><span class="ti-v">${d.v}</span><span class="ti-s">${d.t}</span></div>`
+).join('');
+document.getElementById('tickerTrack').innerHTML = thtml + thtml;
+
+// REVEAL
+const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); }), { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+// APEX BAR
+const io = new IntersectionObserver(es => {
+  if (es[0].isIntersecting) { document.getElementById('apexMain').style.width = '78%'; io.disconnect(); }
+}, { threshold: 0.2 });
+const apx = document.getElementById('apexMain');
+if (apx) io.observe(apx);
+
+// COUNTER
+const hrEl = document.getElementById('hrCount');
+const hrIO = new IntersectionObserver(es => {
+  if (es[0].isIntersecting) {
+    let v = 0; const t = setInterval(() => {
+      v += 68.4 / 55; if (v >= 68.4) { v = 68.4; clearInterval(t); }
+      hrEl.textContent = v.toFixed(1) + '%';
+    }, 16);
+    hrIO.disconnect();
+  }
+}, { threshold: 0.5 });
+if (hrEl) hrIO.observe(hrEl);
+
+// BM TABS
+function selBm(el) { document.querySelectorAll('.bm-tab').forEach(b => b.classList.remove('on')); el.classList.add('on'); }
+
+// OPTIMIZER
+function runOpt(btn) {
+  const orig = btn.textContent;
+  btn.textContent = 'Analysing…'; btn.style.opacity = '0.5'; btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = 'Done — code ready'; btn.style.opacity = '1';
+    btn.style.background = '#5DF5A0'; btn.style.color = '#0E0D0C';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = 'var(--cyan)'; btn.style.color = 'var(--bg)'; btn.disabled = false; }, 2500);
+  }, 1800);
+}
+
+// COPY
+function doCopy(btn) {
+  navigator.clipboard?.writeText('SB-A8X21PRQ');
+  btn.textContent = 'Copied'; btn.style.color = '#5DF5A0';
+  setTimeout(() => { btn.textContent = 'Copy'; btn.style.color = 'var(--text3)'; }, 2000);
+}
+</script>
+</body>
+</html>

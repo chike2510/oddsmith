@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up — Oddsmith</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0E0D0C; --bg2:#131210; --surface:#181614;
+  --line:#252220; --line2:#2E2A27;
+  --cyan:#00E5FF;
+  --text:#EDE9E4; --text2:#8C8480; --text3:#4A4440;
+  --font-serif:'DM Serif Display',serif;
+  --font-sans:'DM Sans',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:15px;font-weight:300;line-height:1.7;display:flex;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+button{border:none;background:none;font:inherit;cursor:pointer;}
+
+/* ── LEFT ── */
+.left{
+  display:none;width:44%;min-height:100vh;
+  background:var(--bg2);border-right:1px solid var(--line);
+  padding:48px;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.left-line{
+  position:absolute;top:0;left:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,transparent,var(--cyan) 40%,transparent);
+  opacity:0.2;
+}
+
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--font-sans);font-size:13px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--text);}
+.flame{width:18px;height:24px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}
+.flame span{display:block;background:var(--text);border-radius:3px 3px 1px 1px;}
+.flame span:nth-child(1){width:7px;height:12px;}
+.flame span:nth-child(2){width:12px;height:7px;margin-top:-2px;opacity:0.55;}
+.flame span:nth-child(3){width:18px;height:4px;margin-top:-2px;opacity:0.25;}
+.logo:hover .flame span{background:var(--cyan);}
+
+.feats{display:flex;flex-direction:column;gap:24px;}
+.feat{display:flex;gap:14px;align-items:flex-start;}
+.feat-num{font-family:var(--font-mono);font-size:11px;color:var(--text3);letter-spacing:0.1em;flex-shrink:0;margin-top:3px;}
+.feat-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px;}
+.feat-desc{font-size:13px;font-weight:300;color:var(--text2);line-height:1.6;}
+
+.quote{border-top:1px solid var(--line);padding-top:28px;}
+.quote-text{font-family:var(--font-serif);font-size:15px;font-weight:400;font-style:italic;color:var(--text2);line-height:1.65;margin-bottom:14px;}
+.quote-by{display:flex;align-items:center;gap:10px;}
+.quote-av{width:30px;height:30px;border-radius:5px;background:var(--surface);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--text2);}
+.quote-name{font-size:13px;font-weight:500;color:var(--text);}
+.quote-plan{font-family:var(--font-mono);font-size:10px;color:var(--text3);}
+
+/* ── RIGHT ── */
+.right{flex:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;position:relative;z-index:1;}
+
+.mobile-logo{display:flex;align-items:center;gap:9px;font-family:var(--font-sans);font-size:13px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--text);margin-bottom:40px;}
+.mobile-logo .flame span{background:var(--text);}
+
+.form-wrap{width:100%;max-width:420px;}
+
+.form-head{margin-bottom:32px;}
+.form-title{font-family:var(--font-serif);font-size:32px;font-weight:400;color:var(--text);line-height:1.1;margin-bottom:8px;}
+.form-title em{font-style:italic;color:var(--text2);}
+.form-sub{font-size:14px;font-weight:300;color:var(--text2);}
+
+.form-body{display:flex;flex-direction:column;gap:16px;}
+
+.alert{padding:11px 14px;border-radius:6px;font-size:13px;font-weight:300;line-height:1.5;display:none;align-items:flex-start;gap:8px;border:1px solid rgba(255,77,107,0.2);background:rgba(255,77,107,0.06);color:#FF4D6B;}
+.alert.show{display:flex;}
+
+.field{display:flex;flex-direction:column;gap:6px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.label{font-family:var(--font-mono);font-size:11px;font-weight:400;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);}
+.input{
+  width:100%;padding:11px 14px;
+  background:var(--surface);border:1px solid var(--line2);
+  border-radius:6px;color:var(--text);
+  font-family:var(--font-sans);font-size:14px;font-weight:300;
+  outline:none;transition:border-color 0.2s;-webkit-appearance:none;
+}
+.input::placeholder{color:var(--text3);}
+.input:focus{border-color:rgba(0,229,255,0.4);}
+.input.err{border-color:rgba(255,77,107,0.45);}
+.ferr{font-family:var(--font-mono);font-size:11px;color:#FF4D6B;display:none;}
+.ferr.show{display:block;}
+
+.pw-wrap{position:relative;}
+.pw-wrap .input{padding-right:42px;}
+.pw-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text3);padding:4px;display:flex;transition:color 0.2s;}
+.pw-eye:hover{color:var(--text2);}
+
+.strength-track{height:2px;background:var(--line2);border-radius:1px;margin-top:6px;overflow:hidden;}
+.strength-fill{height:100%;width:0;border-radius:1px;transition:width 0.3s,background 0.3s;}
+
+/* plan selector */
+.plan-label{font-family:var(--font-mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;display:block;}
+.plan-opts{display:flex;flex-direction:column;gap:4px;}
+.plan-opt{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;background:var(--surface);
+  border:1px solid var(--line);border-radius:6px;
+  cursor:pointer;transition:all 0.2s;
+}
+.plan-opt:hover{border-color:var(--line2);}
+.plan-opt.sel{border-color:rgba(0,229,255,0.35);}
+.plan-radio{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line2);flex-shrink:0;position:relative;transition:border-color 0.2s;}
+.plan-opt.sel .plan-radio{border-color:var(--cyan);}
+.plan-opt.sel .plan-radio::after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:var(--cyan);top:50%;left:50%;transform:translate(-50%,-50%);}
+.plan-name{font-size:14px;font-weight:400;color:var(--text);flex:1;}
+.plan-price{font-family:var(--font-mono);font-size:12px;color:var(--text2);}
+.plan-tag{font-family:var(--font-mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:rgba(245,200,66,0.1);color:#F5C842;border:1px solid rgba(245,200,66,0.2);}
+
+.btn-submit{width:100%;padding:13px;border-radius:6px;background:var(--cyan);color:var(--bg);font-family:var(--font-sans);font-size:14px;font-weight:500;transition:opacity 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-submit:hover{opacity:0.85;}
+.btn-submit:disabled{opacity:0.4;pointer-events:none;}
+.spinner{width:15px;height:15px;border:2px solid rgba(14,13,12,0.25);border-top-color:var(--bg);border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+.btn-submit.loading .spinner{display:block;}
+.btn-submit.loading .btn-text{display:none;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.terms{font-size:12px;font-weight:300;color:var(--text3);line-height:1.6;text-align:center;}
+.terms a{color:var(--text2);text-decoration:underline;text-underline-offset:2px;}
+
+.form-foot{margin-top:20px;text-align:center;font-size:13px;font-weight:300;color:var(--text3);}
+.form-foot a{color:var(--text2);}
+.form-foot a:hover{color:var(--text);}
+
+.form-wrap{animation:fadeUp 0.4s cubic-bezier(0.16,1,0.3,1);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+@media(min-width:860px){.left{display:flex;}.mobile-logo{display:none;}}
+</style>
+</head>
+<body>
+
+<div class="left">
+  <div class="left-line"></div>
+  <a href="index.html" class="logo"><div class="flame"><span></span><span></span><span></span></div>Oddsmith</a>
+
+  <div class="feats">
+    <div class="feat">
+      <span class="feat-num">01</span>
+      <div><div class="feat-title">APEX Prediction Engine</div><div class="feat-desc">Bivariate Poisson + xG weighting. 27+ markets per fixture across football and basketball.</div></div>
+    </div>
+    <div class="feat">
+      <span class="feat-num">02</span>
+      <div><div class="feat-title">Booking Code Optimizer</div><div class="feat-desc">Load a slip from SportyBet or Bet9ja. APEX scores every leg and generates an optimized code back.</div></div>
+    </div>
+    <div class="feat">
+      <span class="feat-num">03</span>
+      <div><div class="feat-title">Quarter-Kelly Staking</div><div class="feat-desc">Bankroll-aware stake sizes on every STRONG+ pick. Discipline built into the engine.</div></div>
+    </div>
+    <div class="feat">
+      <span class="feat-num">04</span>
+      <div><div class="feat-title">Early Access on Elite</div><div class="feat-desc">Predictions 24 hours before kickoff. Line-shop before the market shifts.</div></div>
+    </div>
+  </div>
+
+  <div class="quote">
+    <p class="quote-text">"APEX dropped 3 marginal picks from my slip and the optimized code hit. I don't build slips without running them through Oddsmith now."</p>
+    <div class="quote-by">
+      <div class="quote-av">KA</div>
+      <div><div class="quote-name">Kunle A.</div><div class="quote-plan">Pro · Lagos</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="mobile-logo"><div class="flame"><span></span><span></span><span></span></div>Oddsmith</div>
+
+  <div class="form-wrap">
+    <div class="form-head">
+      <div class="form-title">Create account.<br><em>Start free.</em></div>
+      <p class="form-sub">No card needed. Upgrade when the edge is real.</p>
+    </div>
+
+    <form class="form-body" id="signupForm" novalidate>
+      <div class="alert" id="alertBox"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span id="alertMsg"></span></div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="label" for="fn">First name</label>
+          <input class="input" id="fn" type="text" placeholder="John" autocomplete="given-name">
+          <span class="ferr" id="fnErr">Required</span>
+        </div>
+        <div class="field">
+          <label class="label" for="ln">Last name</label>
+          <input class="input" id="ln" type="text" placeholder="Doe" autocomplete="family-name">
+          <span class="ferr" id="lnErr">Required</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="email">Email</label>
+        <input class="input" id="email" type="email" placeholder="john@example.com" autocomplete="email">
+        <span class="ferr" id="emailErr">Enter a valid email</span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="pw">Password</label>
+        <div class="pw-wrap">
+          <input class="input" id="pw" type="password" placeholder="Min. 8 characters" autocomplete="new-password">
+          <button type="button" class="pw-eye" id="pwEye" aria-label="Toggle password">
+            <svg id="eyeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="strength-track"><div class="strength-fill" id="sf"></div></div>
+        <span class="ferr" id="pwErr">Minimum 8 characters</span>
+      </div>
+
+      <div>
+        <span class="plan-label">Choose plan</span>
+        <div class="plan-opts">
+          <div class="plan-opt" id="pFree" onclick="setPlan('free',this)"><div class="plan-radio"></div><span class="plan-name">Free</span><span class="plan-price">₦0 / mo</span></div>
+          <div class="plan-opt" id="pStarter" onclick="setPlan('starter',this)"><div class="plan-radio"></div><span class="plan-name">Starter</span><span class="plan-price">₦2,500 / mo</span></div>
+          <div class="plan-opt sel" id="pPro" onclick="setPlan('pro',this)"><div class="plan-radio"></div><span class="plan-name">Pro</span><span class="plan-price">₦5,500 / mo</span><span class="plan-tag">7-day free</span></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <div class="spinner"></div>
+        <span class="btn-text">Create account</span>
+      </button>
+
+      <p class="terms">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>. Must be 18+.</p>
+    </form>
+
+    <div class="form-foot">Already have an account? <a href="login.html">Log in →</a></div>
+  </div>
+</div>
+
+<script>
+let plan = 'pro';
+function setPlan(p,el){ plan=p; document.querySelectorAll('.plan-opt').forEach(o=>o.classList.remove('sel')); el.classList.add('sel'); }
+
+const pwIn = document.getElementById('pw');
+document.getElementById('pwEye').addEventListener('click',()=>{
+  const s = pwIn.type==='password'; pwIn.type=s?'text':'password';
+  document.getElementById('eyeIcon').innerHTML=s
+    ?`<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`
+    :`<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+});
+
+pwIn.addEventListener('input',()=>{
+  const v=pwIn.value, f=document.getElementById('sf'); let s=0;
+  if(v.length>=8)s++; if(/[A-Z]/.test(v))s++; if(/[0-9]/.test(v))s++; if(/[^A-Za-z0-9]/.test(v))s++;
+  f.style.width=['0%','28%','52%','78%','100%'][s];
+  f.style.background=['','#FF4D6B','#F5C842','#F5C842','#5DF5A0'][s];
+});
+
+function se(id,msg){ const e=document.getElementById(id); e.textContent=msg; e.classList.add('show'); document.getElementById(id.replace('Err',''))?.classList.add('err'); }
+function ce(id){ document.getElementById(id)?.classList.remove('show'); document.getElementById(id.replace('Err',''))?.classList.remove('err'); }
+function sa(msg){ document.getElementById('alertMsg').textContent=msg; document.getElementById('alertBox').classList.add('show'); }
+function ha(){ document.getElementById('alertBox').classList.remove('show'); }
+
+['fn','ln','email','pw'].forEach(id=>{ document.getElementById(id)?.addEventListener('input',()=>ce(id+'Err')); });
+
+document.getElementById('signupForm').addEventListener('submit',async e=>{
+  e.preventDefault(); ha();
+  const fn=document.getElementById('fn').value.trim(),
+        ln=document.getElementById('ln').value.trim(),
+        em=document.getElementById('email').value.trim(),
+        pw=document.getElementById('pw').value;
+  let ok=true;
+  if(!fn){se('fnErr','Required');ok=false;}
+  if(!ln){se('lnErr','Required');ok=false;}
+  if(!em||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){se('emailErr','Enter a valid email');ok=false;}
+  if(pw.length<8){se('pwErr','Minimum 8 characters');ok=false;}
+  if(!ok)return;
+  const btn=document.getElementById('submitBtn');
+  btn.classList.add('loading'); btn.disabled=true;
+  try{
+    const S='YOUR_SUPABASE_URL', A='YOUR_SUPABASE_ANON_KEY';
+    const r=await fetch(`${S}/auth/v1/signup`,{method:'POST',headers:{'Content-Type':'application/json','apikey':A},body:JSON.stringify({email:em,password:pw,data:{first_name:fn,last_name:ln,plan}})});
+    const d=await r.json();
+    if(!r.ok){sa(d.msg||d.error_description||'Sign up failed.');btn.classList.remove('loading');btn.disabled=false;return;}
+    if(d.access_token){localStorage.setItem('os_token',d.access_token);localStorage.setItem('os_user',JSON.stringify({id:d.user?.id,email:d.user?.email,name:`${fn} ${ln}`,plan}));}
+    window.location.href=plan==='free'?'dashboard.html':`checkout.html?plan=${plan}`;
+  }catch{sa('Network error. Try again.');btn.classList.remove('loading');btn.disabled=false;}
+});
+</script>
+</body>
+</html>
